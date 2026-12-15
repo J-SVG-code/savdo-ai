@@ -1,19 +1,16 @@
 import crypto from "node:crypto";
+import { createClient } from "redis";
 
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-
-async function redis(cmd) {
-  const res = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${REDIS_TOKEN}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(cmd)
-  });
-  const data = await res.json();
-  return data.result;
+let client;
+async function getRedis() {
+  if (!client) {
+    client = createClient({ url: process.env.REDIS_URL });
+    client.on("error", (err) => console.error("Redis error:", err));
+    await client.connect();
+  } else if (!client.isOpen) {
+    await client.connect();
+  }
+  return client;
 }
 
 function extractUserId(initData, fallbackId) {
@@ -41,21 +38,22 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(500).json({ error: "Falta GEMINI_API_KEY en Vercel" });
-  if (!REDIS_URL || !REDIS_TOKEN) return res.status(500).json({ error: "Falta conectar Redis en Vercel" });
+  if (!process.env.REDIS_URL) return res.status(500).json({ error: "Falta REDIS_URL en Vercel" });
 
   const { initData, userId: rawUserId, referrerId, mode, lang = "uz", ieltsTask, ieltsEssay, quizExamType, quizTopic, tutorMode, tutorInput } = req.body || {};
 
   const userId = extractUserId(initData, rawUserId);
   if (!userId) return res.status(401).json({ error: "Foydalanuvchi aniqlanmadi" });
 
+  const r = await getRedis();
   const creditKey = `user:${userId}:credits`;
-  const isNew = await redis(["SET", creditKey, "3", "NX"]);
+  const isNew = await r.set(creditKey, "3", { NX: true });
   if (isNew === "OK" && referrerId && String(referrerId) !== userId) {
-    await redis(["SET", `user:${referrerId}:credits`, "3", "NX"]);
-    await redis(["INCRBY", `user:${referrerId}:credits`, "5"]);
+    await r.set(`user:${referrerId}:credits`, "3", { NX: true });
+    await r.incrBy(`user:${referrerId}:credits`, 5);
   }
 
-  const currentCredits = Number((await redis(["GET", creditKey])) ?? 0);
+  const currentCredits = Number((await r.get(creditKey)) ?? 0);
   if (currentCredits <= 0) {
     return res.status(402).json({
       error: "Kreditlar tugadi! Do'stingizni taklif qiling (+5) yoki ⭐ PRO oling.",
@@ -112,7 +110,7 @@ export default async function handler(req, res) {
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) return res.status(500).json({ error: data?.error?.message || "No response from AI" });
 
-    const creditsLeft = await redis(["DECR", creditKey]);
+    const creditsLeft = await r.decr(creditKey);
 
     if (isJson) {
       const parsed = JSON.parse(text);
