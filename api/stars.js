@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
+import { createClient } from "redis";
 
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 const PACKS = {
@@ -10,17 +9,16 @@ const PACKS = {
   pro: { title: "300 AI Kredit", description: "Savdo AI — 300 ta intensiv so'rov", stars: 250, credits: 300 }
 };
 
-async function redis(cmd) {
-  const res = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${REDIS_TOKEN}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(cmd)
-  });
-  const data = await res.json();
-  return data.result;
+let client;
+async function getRedis() {
+  if (!client) {
+    client = createClient({ url: process.env.REDIS_URL });
+    client.on("error", (err) => console.error("Redis error:", err));
+    await client.connect();
+  } else if (!client.isOpen) {
+    await client.connect();
+  }
+  return client;
 }
 
 function extractUserId(initData, fallbackId) {
@@ -46,8 +44,8 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const body = req.body || {};
+  const r = await getRedis();
 
-  // 1. Webhook automático de Telegram Stars (Pre-checkout)
   if (body.pre_checkout_query) {
     await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerPreCheckoutQuery`, {
       method: "POST",
@@ -57,31 +55,29 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // 2. Webhook automático de Telegram Stars (Pago completado)
   if (body.message?.successful_payment) {
     const payment = body.message.successful_payment;
     const payload = JSON.parse(payment.invoice_payload || "{}");
     if (payload.userId && payload.credits) {
       const creditKey = `user:${payload.userId}:credits`;
-      await redis(["SET", creditKey, "0", "NX"]);
-      await redis(["INCRBY", creditKey, String(payload.credits)]);
+      await r.set(creditKey, "0", { NX: true });
+      await r.incrBy(creditKey, Number(payload.credits));
     }
     return res.status(200).json({ ok: true });
   }
 
-  // 3. Llamadas desde la Mini App (saldo o enlace de pago)
   const userId = extractUserId(body.initData, body.userId);
   if (!userId) return res.status(401).json({ error: "Foydalanuvchi aniqlanmadi" });
 
   const creditKey = `user:${userId}:credits`;
-  const isNew = await redis(["SET", creditKey, "3", "NX"]);
+  const isNew = await r.set(creditKey, "3", { NX: true });
   if (isNew === "OK" && body.referrerId && String(body.referrerId) !== userId) {
-    await redis(["SET", `user:${body.referrerId}:credits`, "3", "NX"]);
-    await redis(["INCRBY", `user:${body.referrerId}:credits`, "5"]);
+    await r.set(`user:${body.referrerId}:credits`, "3", { NX: true });
+    await r.incrBy(`user:${body.referrerId}:credits`, 5);
   }
 
   if (body.action === "balance") {
-    const credits = Number((await redis(["GET", creditKey])) ?? 3);
+    const credits = Number((await r.get(creditKey)) ?? 3);
     return res.status(200).json({ credits });
   }
 
