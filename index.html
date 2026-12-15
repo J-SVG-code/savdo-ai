@@ -16,7 +16,7 @@
         <span data-i18n="greeting">Salom</span>, <span id="userName" class="text-white font-semibold">Foydalanuvchi</span>
       </p>
       <p class="text-sm font-bold text-emerald-400">
-        <span data-i18n="creditsLabel">Kreditlar</span>: <span id="creditsCount">3</span>
+        <span data-i18n="creditsLabel">Kreditlar</span>: <span id="creditsCount">...</span>
       </p>
     </div>
     <div class="flex items-center gap-2 shrink-0">
@@ -36,7 +36,7 @@
     </div>
   </header>
 
-  <!-- 4 Tabs (Asistente Universal primero) -->
+  <!-- 4 Tabs -->
   <div class="grid grid-cols-4 gap-1 mb-4 bg-slate-900 p-1 rounded-xl border border-slate-800">
     <button id="tabTutor" onclick="switchTab('tutor')" class="py-2 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">
       ✨ <span data-i18n="tabTutor">Yordamchi</span>
@@ -52,7 +52,7 @@
     </button>
   </div>
 
-  <!-- Tab 1: Universal Assistant (Educación, Economía y Negocios) -->
+  <!-- Tab 1: Universal Assistant -->
   <section id="sectionTutor" class="space-y-3">
     <select id="tutorMode" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
       <option value="general" data-i18n="tutorOptGeneral">💡 Har qanday savol (O'qish, ish, kundalik)</option>
@@ -99,7 +99,7 @@
     </button>
   </section>
 
-  <!-- Tab 3: Quiz / DTM / UNT -->
+  <!-- Tab 3: Quiz -->
   <section id="sectionQuiz" class="space-y-3 hidden">
     <select id="quizExamType" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
       <option value="standard" data-i18n="quizOptStd">DTM / UNT / ORT Standart (5 ta savol)</option>
@@ -149,6 +149,30 @@
     </button>
   </div>
 
+  <!-- PRO Modal (Telegram Stars) -->
+  <div id="proModal" class="hidden fixed inset-0 bg-black/80 flex items-end sm:items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-amber-400">⭐ Savdo AI PRO (Telegram Stars)</h3>
+        <button onclick="closeProModal()" class="text-slate-400 text-sm px-2">✕</button>
+      </div>
+      <div class="space-y-2">
+        <button onclick="buyPack('starter')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-xs">
+          <span class="font-bold text-white">30 AI Kredit</span>
+          <span class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-lg">50 ⭐</span>
+        </button>
+        <button onclick="buyPack('popular')" class="w-full flex justify-between items-center bg-indigo-900/60 border border-indigo-500 hover:bg-indigo-900 p-3 rounded-xl text-xs">
+          <span class="font-bold text-white">100 AI Kredit 🔥</span>
+          <span class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-lg">120 ⭐</span>
+        </button>
+        <button onclick="buyPack('pro')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-xs">
+          <span class="font-bold text-white">300 AI Kredit</span>
+          <span class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-lg">250 ⭐</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const I18N = {
       uz: {
@@ -175,7 +199,6 @@
         referralTitle: "🎁 Do'stingizni taklif qiling va +5 bepul kredit oling!",
         inviteBtn: "Guruhga yoki do'stga ulashish",
         inviteText: "O'qish, iqtisodiyot, biznes va IELTS uchun zo'r AI yordamchi! Bepul sinab ko'r:",
-        proMsg: "PRO paketlar: 50 / 120 / 250 Telegram Stars. Keyingi qadamda to'lov tugmasi ulanadi!",
         loadingMsg: "AI tayyorlamoqda...", emptyInputMsg: "Iltimos, avval matn yoki savol kiriting!",
         historyEmpty: "Hozircha saqlangan natijalar yo'q.",
         quizDoneMsg: "Natija: {score}/{total}! Do'stlaringizni ham sinab ko'rishga chaqiring.",
@@ -209,7 +232,6 @@
         referralTitle: "🎁 Пригласите друга и получите +5 бесплатных кредитов!",
         inviteBtn: "Поделиться в группе или с другом",
         inviteText: "Универсальный AI-помощник для учёбы, экономики, бизнеса и IELTS! Попробуй бесплатно:",
-        proMsg: "Пакеты PRO: 50 / 120 / 250 Telegram Stars. Оплата будет подключена на следующем шаге!",
         loadingMsg: "AI готовит ответ...", emptyInputMsg: "Пожалуйста, сначала введите текст или вопрос!",
         historyEmpty: "Сохранённых результатов пока нет.",
         quizDoneMsg: "Результат: {score}/{total}! Поделись с друзьями.",
@@ -243,7 +265,6 @@
         referralTitle: "🎁 Досыңызды шақырып, +5 тегін кредит алыңыз!",
         inviteBtn: "Топқа немесе досқа жіберу",
         inviteText: "Оқу, экономика, бизнес және IELTS үшін AI көмекші! Тегін көр:",
-        proMsg: "PRO пакеттері: 50 / 120 / 250 Telegram Stars.",
         loadingMsg: "AI дайындауда...", emptyInputMsg: "Алдымен сұрақ немесе мәтін енгізіңіз!",
         historyEmpty: "Сақталған нәтижелер жоқ.",
         quizDoneMsg: "Нәтиже: {score}/{total}! Достарыңды да сынап көр.",
@@ -277,7 +298,6 @@
         referralTitle: "🎁 Досуңузду чакырып +5 бекер кредит алыңыз!",
         inviteBtn: "Тайпага же доско бөлүшүү",
         inviteText: "Окуу, экономика, бизнес жана IELTS үчүн AI жардамчы! Бекер сынап көр:",
-        proMsg: "PRO топтомдор: 50 / 120 / 250 Telegram Stars.",
         loadingMsg: "AI даярдап жатат...", emptyInputMsg: "Адегенде суроо же текст киргизиңиз!",
         historyEmpty: "Азырынча сакталган жыйынтыктар жок.",
         quizDoneMsg: "Жыйынтык: {score}/{total}! Досторуңузга да бөлүшүңүз.",
@@ -311,7 +331,6 @@
         referralTitle: "🎁 Дӯстатонро даъват кунед ва +5 кредити ройгон гиред!",
         inviteBtn: "Мубодила дар гурӯҳ ё бо дӯст",
         inviteText: "Ёвари AI барои таҳсил, иқтисод, бизнес ва IELTS! Ройгон санҷед:",
-        proMsg: "Бастаҳои PRO: 50 / 120 / 250 Telegram Stars.",
         loadingMsg: "AI омода мекунад...", emptyInputMsg: "Лутфан аввал матн ё савол ворид кунед!",
         historyEmpty: "Ҳоло натиҷаҳои захирашуда нестанд.",
         quizDoneMsg: "Натиҷа: {score}/{total}! Бо дӯстонатон мубодила кунед.",
@@ -345,7 +364,6 @@
         referralTitle: "🎁 Invite a friend and get +5 free credits!",
         inviteBtn: "Share with a friend or group",
         inviteText: "All-in-one AI assistant for study, economics, business & IELTS! Try it free:",
-        proMsg: "PRO Plans: 50 / 120 / 250 Telegram Stars. Payments coming next!",
         loadingMsg: "AI is thinking...", emptyInputMsg: "Please enter a question or text first!",
         historyEmpty: "No saved results yet.",
         quizDoneMsg: "Score: {score}/{total}! Challenge your friends.",
@@ -379,7 +397,6 @@
         referralTitle: "🎁 ¡Invita a un amigo y gana +5 créditos gratis!",
         inviteBtn: "Compartir en grupo o con un amigo",
         inviteText: "¡Asistente con IA todo-en-uno para estudio, economía, negocios e IELTS! Pruébalo gratis:",
-        proMsg: "Paquetes PRO: 50 / 120 / 250 Telegram Stars. ¡En el siguiente paso conectamos el pago!",
         loadingMsg: "La IA está analizando...", emptyInputMsg: "¡Por favor escribe una pregunta o texto primero!",
         historyEmpty: "Todavía no tienes resultados guardados.",
         quizDoneMsg: "Puntaje: {score}/{total}. ¡Reta a tus amigos!",
@@ -473,6 +490,25 @@
       }
     }
 
+    async function loadBalance() {
+      try {
+        const res = await fetch(`${API_URL}/stars`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "balance",
+            initData: tg?.initData || "",
+            userId: user.id,
+            referrerId
+          })
+        });
+        const data = await res.json();
+        if (typeof data.credits !== "undefined") {
+          document.getElementById("creditsCount").textContent = data.credits;
+        }
+      } catch {}
+    }
+
     async function runAI(mode) {
       const inputVal = mode === "ielts"
         ? document.getElementById("ieltsEssay").value.trim()
@@ -484,6 +520,7 @@
 
       const payload = {
         initData: tg?.initData || "",
+        userId: user.id,
         mode,
         lang: currentLang,
         referrerId,
@@ -635,10 +672,46 @@
     }
 
     function openProModal() {
-      notify(t("proMsg"));
+      document.getElementById("proModal").classList.remove("hidden");
+    }
+
+    function closeProModal() {
+      document.getElementById("proModal").classList.add("hidden");
+    }
+
+    async function buyPack(pack) {
+      try {
+        const res = await fetch(`${API_URL}/stars`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "invoice",
+            initData: tg?.initData || "",
+            userId: user.id,
+            pack
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.invoiceUrl) return notify(data.error || "Xatolik");
+
+        if (tg?.openInvoice) {
+          tg.openInvoice(data.invoiceUrl, (status) => {
+            if (status === "paid") {
+              closeProModal();
+              setTimeout(loadBalance, 1200);
+              notify("To'lov qabul qilindi! ⭐");
+            }
+          });
+        } else {
+          window.open(data.invoiceUrl, "_blank");
+        }
+      } catch (e) {
+        notify("Server error: " + e.message);
+      }
     }
 
     applyLanguage();
+    loadBalance();
   </script>
 </body>
 </html>
