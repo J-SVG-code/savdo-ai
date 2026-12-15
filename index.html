@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Savdo AI — Study & IELTS</title>
+  <title>Savdo AI — Universal Assistant</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -13,7 +13,7 @@
   <header class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-3">
     <div class="min-w-0">
       <p class="text-xs text-slate-400 truncate">
-        <span data-i18n="greeting">Salom</span>, <span id="userName" class="text-white font-semibold">Talaba</span>
+        <span data-i18n="greeting">Salom</span>, <span id="userName" class="text-white font-semibold">Foydalanuvchi</span>
       </p>
       <p class="text-sm font-bold text-emerald-400">
         <span data-i18n="creditsLabel">Kreditlar</span>: <span id="creditsCount">3</span>
@@ -36,24 +36,48 @@
     </div>
   </header>
 
-  <!-- 4 Tabs -->
+  <!-- 4 Tabs (Asistente Universal primero) -->
   <div class="grid grid-cols-4 gap-1 mb-4 bg-slate-900 p-1 rounded-xl border border-slate-800">
-    <button id="tabIelts" onclick="switchTab('ielts')" class="py-2 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">
+    <button id="tabTutor" onclick="switchTab('tutor')" class="py-2 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">
+      ✨ <span data-i18n="tabTutor">Yordamchi</span>
+    </button>
+    <button id="tabIelts" onclick="switchTab('ielts')" class="py-2 rounded-lg text-[11px] font-semibold text-slate-400">
       📝 <span data-i18n="tabIelts">IELTS</span>
     </button>
     <button id="tabQuiz" onclick="switchTab('quiz')" class="py-2 rounded-lg text-[11px] font-semibold text-slate-400">
       🎯 <span data-i18n="tabQuiz">Test</span>
-    </button>
-    <button id="tabTutor" onclick="switchTab('tutor')" class="py-2 rounded-lg text-[11px] font-semibold text-slate-400">
-      📚 <span data-i18n="tabTutor">Tutor</span>
     </button>
     <button id="tabHistory" onclick="switchTab('history')" class="py-2 rounded-lg text-[11px] font-semibold text-slate-400">
       🗂️ <span data-i18n="tabHistory">Tarix</span>
     </button>
   </div>
 
-  <!-- Tab 1: IELTS -->
-  <section id="sectionIelts" class="space-y-3">
+  <!-- Tab 1: Universal Assistant (Educación, Economía y Negocios) -->
+  <section id="sectionTutor" class="space-y-3">
+    <select id="tutorMode" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
+      <option value="general" data-i18n="tutorOptGeneral">💡 Har qanday savol (O'qish, ish, kundalik)</option>
+      <option value="economy" data-i18n="tutorOptEconomy">💼 Iqtisodiyot, moliya, buxgalteriya va biznes</option>
+      <option value="explain" data-i18n="tutorOptExplain">📐 Masala / Vazifani qadamma-qadam yechish</option>
+      <option value="referat" data-i18n="tutorOptReferat">📄 Referat, insho, xat yoki rezyume yozish</option>
+      <option value="summary" data-i18n="tutorOptSummary">⚡ Qisqa xulosa yoki tarjima qilish</option>
+    </select>
+    <div>
+      <textarea id="tutorInput" rows="5" data-i18n-placeholder="tutorPlaceholder"
+        placeholder="Savolingizni, iqtisodiy hisob-kitobni, masalani yoki matnni shu yerga yozing..."
+        class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+      <div class="flex justify-end mt-1 px-1">
+        <button onclick="loadExample('tutor')" class="text-[11px] text-indigo-400 hover:underline font-semibold" data-i18n="loadExample">
+          ✨ Namuna qo'yish
+        </button>
+      </div>
+    </div>
+    <button onclick="runAI('tutor')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm">
+      🚀 <span data-i18n="tutorRunBtn">Javob olish (1 kredit)</span>
+    </button>
+  </section>
+
+  <!-- Tab 2: IELTS -->
+  <section id="sectionIelts" class="space-y-3 hidden">
     <select id="ieltsTask" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
       <option value="task2" data-i18n="ieltsOpt2">IELTS Writing Task 2 (Insho / Essay)</option>
       <option value="task1" data-i18n="ieltsOpt1">IELTS Writing Task 1 (Grafik / Xat)</option>
@@ -75,7 +99,7 @@
     </button>
   </section>
 
-  <!-- Tab 2: Quiz / DTM / UNT -->
+  <!-- Tab 3: Quiz / DTM / UNT -->
   <section id="sectionQuiz" class="space-y-3 hidden">
     <select id="quizExamType" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
       <option value="standard" data-i18n="quizOptStd">DTM / UNT / ORT Standart (5 ta savol)</option>
@@ -93,28 +117,6 @@
     </div>
     <button onclick="runAI('quiz')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm">
       🎯 <span data-i18n="quizRunBtn">Test tuzish (1 kredit)</span>
-    </button>
-  </section>
-
-  <!-- Tab 3: Tutor & Referat -->
-  <section id="sectionTutor" class="space-y-3 hidden">
-    <select id="tutorMode" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
-      <option value="explain" data-i18n="tutorOptExplain">📐 Masala / Vazifani qadamma-qadam yechish</option>
-      <option value="referat" data-i18n="tutorOptReferat">📄 Referat / Kurs ishi rejasi va matni</option>
-      <option value="summary" data-i18n="tutorOptSummary">⚡ Konspektdan qisqa xulosa + asosiy fikrlar</option>
-    </select>
-    <div>
-      <textarea id="tutorInput" rows="5" data-i18n-placeholder="tutorPlaceholder"
-        placeholder="Masala, mavzu yoki matnni shu yerga yozing..."
-        class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
-      <div class="flex justify-end mt-1 px-1">
-        <button onclick="loadExample('tutor')" class="text-[11px] text-indigo-400 hover:underline font-semibold" data-i18n="loadExample">
-          ✨ Namuna qo'yish
-        </button>
-      </div>
-    </div>
-    <button onclick="runAI('tutor')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm">
-      🚀 <span data-i18n="tutorRunBtn">Tayyorlash (1 kredit)</span>
     </button>
   </section>
 
@@ -151,71 +153,82 @@
     const I18N = {
       uz: {
         greeting: "Salom", creditsLabel: "Kreditlar", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Test", tabTutor: "Tutor", tabHistory: "Tarix",
+        tabTutor: "Yordamchi", tabIelts: "IELTS", tabQuiz: "Test", tabHistory: "Tarix",
+        tutorOptGeneral: "💡 Har qanday savol (O'qish, ish, kundalik)",
+        tutorOptEconomy: "💼 Iqtisodiyot, moliya, buxgalteriya va biznes",
+        tutorOptExplain: "📐 Masala / Vazifani qadamma-qadam yechish",
+        tutorOptReferat: "📄 Referat, insho, xat yoki rezyume yozish",
+        tutorOptSummary: "⚡ Qisqa xulosa yoki tarjima qilish",
+        tutorPlaceholder: "Savolingizni, iqtisodiy hisob-kitobni, masalani yoki matnni shu yerga yozing...",
+        tutorRunBtn: "Javob olish (1 kredit)",
         ieltsOpt2: "IELTS Writing Task 2 (Insho / Essay)",
         ieltsOpt1: "IELTS Writing Task 1 (Grafik / Xat)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 g'oya va javob)",
-        ieltsPlaceholder: "Ingliz tilidagi insho yoki savolni shu yerga qo'ying... (Task 2 uchun kamida 250 so'z tavsiya etiladi)",
+        ieltsPlaceholder: "Ingliz tilidagi insho yoki savolni shu yerga qo'ying...",
         wordsLabel: "So'zlar", loadExample: "✨ Namuna qo'yish",
         ieltsRunBtn: "Band Score tekshirish (1 kredit)",
         quizOptStd: "DTM / UNT / ORT Standart (5 ta savol)",
         quizOptHard: "Qiyin daraja / Olimpiada (5 ta savol)",
-        quizPlaceholder: "Mavzuni yozing yoki konspektni tashlang (masalan: Biologiya hujayra tuzilishi, Tarix...)...",
+        quizPlaceholder: "Mavzuni yozing yoki konspektni tashlang...",
         quizRunBtn: "Test tuzish (1 kredit)",
-        tutorOptExplain: "📐 Masala / Vazifani qadamma-qadam yechish",
-        tutorOptReferat: "📄 Referat / Kurs ishi rejasi va matni",
-        tutorOptSummary: "⚡ Konspektdan qisqa xulosa + asosiy fikrlar",
-        tutorPlaceholder: "Savol, masala yoki referat mavzusini yozing...",
-        tutorRunBtn: "Tayyorlash (1 kredit)",
         resultTitle: "Natija", copyBtn: "Nusxalash", copiedMsg: "Matn nusxalandi!",
         referralTitle: "🎁 Do'stingizni taklif qiling va +5 bepul kredit oling!",
         inviteBtn: "Guruhga yoki do'stga ulashish",
-        inviteText: "IELTS, DTM test va referatlar uchun zo'r AI yordamchi! Bepul sinab ko'r:",
-        proMsg: "PRO obuna: 50 / 120 / 250 Telegram Stars. Keyingi qadamda to'lov tugmasi ulanadi!",
-        loadingMsg: "AI tayyorlamoqda...", emptyInputMsg: "Iltimos, avval matn yoki mavzu kiriting!",
+        inviteText: "O'qish, iqtisodiyot, biznes va IELTS uchun zo'r AI yordamchi! Bepul sinab ko'r:",
+        proMsg: "PRO paketlar: 50 / 120 / 250 Telegram Stars. Keyingi qadamda to'lov tugmasi ulanadi!",
+        loadingMsg: "AI tayyorlamoqda...", emptyInputMsg: "Iltimos, avval matn yoki savol kiriting!",
         historyEmpty: "Hozircha saqlangan natijalar yo'q.",
         quizDoneMsg: "Natija: {score}/{total}! Do'stlaringizni ham sinab ko'rishga chaqiring.",
         shareScoreBtn: "🏆 Natijani ulashish",
         shareScoreText: "Men Savdo AI testida {score}/{total} ball oldim! Sen ham sinab ko'r:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "O'zbekiston tarixi: Amir Temur davlati va Temuriylar renessansi",
-        exTutor: "Tenglamani yeching: 2x^2 - 5x + 2 = 0"
+        exTutor: "Kichik do'kon ochish uchun oylik xarajatlar va foyda marjasini qanday hisoblash kerak?"
       },
       ru: {
         greeting: "Привет", creditsLabel: "Кредиты", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Тест", tabTutor: "Тьютор", tabHistory: "История",
+        tabTutor: "Помощник", tabIelts: "IELTS", tabQuiz: "Тест", tabHistory: "История",
+        tutorOptGeneral: "💡 Любой вопрос (учёба, работа, жизнь)",
+        tutorOptEconomy: "💼 Экономика, финансы, бухгалтерия и бизнес",
+        tutorOptExplain: "📐 Пошаговое решение задачи / примера",
+        tutorOptReferat: "📄 Реферат, эссе, письмо или резюме",
+        tutorOptSummary: "⚡ Краткий конспект или перевод текста",
+        tutorPlaceholder: "Напишите любой вопрос, экономический расчёт, задачу или текст...",
+        tutorRunBtn: "Получить ответ (1 кредит)",
         ieltsOpt2: "IELTS Writing Task 2 (Эссе)",
         ieltsOpt1: "IELTS Writing Task 1 (График / Письмо)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 идеи и ответы)",
-        ieltsPlaceholder: "Вставьте ваше эссе или тему на английском... (для Task 2 рекомендуется от 250 слов)",
+        ieltsPlaceholder: "Вставьте ваше эссе или тему на английском...",
         wordsLabel: "Слов", loadExample: "✨ Вставить пример",
         ieltsRunBtn: "Проверить Band Score (1 кредит)",
         quizOptStd: "ДТМ / ЕНТ / ОРТ Стандарт (5 вопросов)",
         quizOptHard: "Сложный уровень / Олимпиада (5 вопросов)",
-        quizPlaceholder: "Напишите тему или вставьте конспект (например: Биология строение клетки, История)...",
+        quizPlaceholder: "Напишите тему или вставьте конспект...",
         quizRunBtn: "Создать тест (1 кредит)",
-        tutorOptExplain: "📐 Пошаговое решение задачи / задания",
-        tutorOptReferat: "📄 План и текст для реферата / курсовой",
-        tutorOptSummary: "⚡ Краткий конспект + главные тезисы",
-        tutorPlaceholder: "Напишите задачу, вопрос или тему реферата...",
-        tutorRunBtn: "Подготовить (1 кредит)",
         resultTitle: "Результат", copyBtn: "Копировать", copiedMsg: "Текст скопирован!",
         referralTitle: "🎁 Пригласите друга и получите +5 бесплатных кредитов!",
         inviteBtn: "Поделиться в группе или с другом",
-        inviteText: "Крутой AI-помощник для IELTS, тестов и рефератов! Попробуй бесплатно:",
-        proMsg: "PRO подписка: 50 / 120 / 250 Telegram Stars. Оплата будет подключена на следующем шаге!",
-        loadingMsg: "AI анализирует...", emptyInputMsg: "Пожалуйста, сначала введите текст или тему!",
+        inviteText: "Универсальный AI-помощник для учёбы, экономики, бизнеса и IELTS! Попробуй бесплатно:",
+        proMsg: "Пакеты PRO: 50 / 120 / 250 Telegram Stars. Оплата будет подключена на следующем шаге!",
+        loadingMsg: "AI готовит ответ...", emptyInputMsg: "Пожалуйста, сначала введите текст или вопрос!",
         historyEmpty: "Сохранённых результатов пока нет.",
-        quizDoneMsg: "Результат: {score}/{total}! Поделись с друзьями и проверь их.",
+        quizDoneMsg: "Результат: {score}/{total}! Поделись с друзьями.",
         shareScoreBtn: "🏆 Поделиться результатом",
         shareScoreText: "Я набрал {score}/{total} в тесте Savdo AI! Попробуй и ты:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "История: Великий Шёлковый путь и его значение для Центральной Азии",
-        exTutor: "Решите уравнение: 2x^2 - 5x + 2 = 0"
+        exTutor: "Как рассчитать точку безубыточности и чистую прибыль для небольшого магазина?"
       },
       kk: {
         greeting: "Сәлем", creditsLabel: "Кредиттер", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Тест", tabTutor: "Тьютор", tabHistory: "Тарих",
+        tabTutor: "Көмекші", tabIelts: "IELTS", tabQuiz: "Тест", tabHistory: "Тарих",
+        tutorOptGeneral: "💡 Кез келген сұрақ (оқу, жұмыс, өмір)",
+        tutorOptEconomy: "💼 Экономика, қаржы, бухгалтерия және бизнес",
+        tutorOptExplain: "📐 Есепті қадамдап шешу",
+        tutorOptReferat: "📄 Реферат, эссе, хат немесе түйіндеме",
+        tutorOptSummary: "⚡ Қысқаша мазмұны немесе аударма",
+        tutorPlaceholder: "Сұрағыңызды, экономикалық есепті немесе мәтінді жазыңыз...",
+        tutorRunBtn: "Жауап алу (1 кредит)",
         ieltsOpt2: "IELTS Writing Task 2 (Эссе)",
         ieltsOpt1: "IELTS Writing Task 1 (График / Хат)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 идея және жауап)",
@@ -226,28 +239,30 @@
         quizOptHard: "Қиын деңгей / Олимпиада (5 сұрақ)",
         quizPlaceholder: "Тақырыпты жазыңыз немесе конспектіні салыңыз...",
         quizRunBtn: "Тест құру (1 кредит)",
-        tutorOptExplain: "📐 Есепті қадамдап шешу",
-        tutorOptReferat: "📄 Реферат / Курстық жұмыс жоспары мен мәтіні",
-        tutorOptSummary: "⚡ Қысқаша мазмұны + негізгі ойлар",
-        tutorPlaceholder: "Есепті, сұрақты немесе реферат тақырыбын жазыңыз...",
-        tutorRunBtn: "Дайындау (1 кредит)",
         resultTitle: "Нәтиже", copyBtn: "Көшіру", copiedMsg: "Мәтін көшірілді!",
         referralTitle: "🎁 Досыңызды шақырып, +5 тегін кредит алыңыз!",
         inviteBtn: "Топқа немесе досқа жіберу",
-        inviteText: "IELTS, ҰБТ тесттері мен рефераттарға арналған AI көмекші! Тегін көр:",
-        proMsg: "PRO жазылым: 50 / 120 / 250 Telegram Stars.",
-        loadingMsg: "AI дайындауда...", emptyInputMsg: "Алдымен мәтін немесе тақырып енгізіңіз!",
+        inviteText: "Оқу, экономика, бизнес және IELTS үшін AI көмекші! Тегін көр:",
+        proMsg: "PRO пакеттері: 50 / 120 / 250 Telegram Stars.",
+        loadingMsg: "AI дайындауда...", emptyInputMsg: "Алдымен сұрақ немесе мәтін енгізіңіз!",
         historyEmpty: "Сақталған нәтижелер жоқ.",
         quizDoneMsg: "Нәтиже: {score}/{total}! Достарыңды да сынап көр.",
         shareScoreBtn: "🏆 Нәтижемен бөлісу",
         shareScoreText: "Мен Savdo AI тестінде {score}/{total} жинадым! Сен де байқап көр:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "Қазақстан тарихы: Алтын Орда дәуірі",
-        exTutor: "Теңдеуді шешіңіз: 2x^2 - 5x + 2 = 0"
+        exTutor: "Шағын дүкеннің айлық шығындары мен таза пайдасын қалай есептеуге болады?"
       },
       ky: {
         greeting: "Салам", creditsLabel: "Кредиттер", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Тест", tabTutor: "Тьютор", tabHistory: "Тарых",
+        tabTutor: "Жардамчы", tabIelts: "IELTS", tabQuiz: "Тест", tabHistory: "Тарых",
+        tutorOptGeneral: "💡 Каалаган суроо (окуу, жумуш, турмуш)",
+        tutorOptEconomy: "💼 Экономика, каржы, бухгалтерия жана бизнес",
+        tutorOptExplain: "📐 Маселени кадамдап чечүү",
+        tutorOptReferat: "📄 Реферат, эссе, кат же резюме",
+        tutorOptSummary: "⚡ Кыскача жыйынтык же котормо",
+        tutorPlaceholder: "Сурооңузду, экономикалык эсепти же текстти жазыңыз...",
+        tutorRunBtn: "Жооп алуу (1 кредит)",
         ieltsOpt2: "IELTS Writing Task 2 (Эссе)",
         ieltsOpt1: "IELTS Writing Task 1 (График / Кат)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 идея жана жооп)",
@@ -258,28 +273,30 @@
         quizOptHard: "Татаал деңгээл / Олимпиада (5 суроо)",
         quizPlaceholder: "Тема жазыңыз же конспектти коюңуз...",
         quizRunBtn: "Тест түзүү (1 кредит)",
-        tutorOptExplain: "📐 Маселени кадамдап чечүү",
-        tutorOptReferat: "📄 Реферат / Курстук иш планы жана тексти",
-        tutorOptSummary: "⚡ Кыскача жыйынтык + негизги ойлор",
-        tutorPlaceholder: "Маселе, суроо же реферат темасын жазыңыз...",
-        tutorRunBtn: "Даярдоо (1 кредит)",
         resultTitle: "Жыйынтык", copyBtn: "Көчүрүү", copiedMsg: "Текст көчүрүлдү!",
         referralTitle: "🎁 Досуңузду чакырып +5 бекер кредит алыңыз!",
         inviteBtn: "Тайпага же доско бөлүшүү",
-        inviteText: "IELTS, ЖРТ тесттери жана рефераттар үчүн AI жардамчы! Бекер сынап көр:",
-        proMsg: "PRO жазылуу: 50 / 120 / 250 Telegram Stars.",
-        loadingMsg: "AI даярдап жатат...", emptyInputMsg: "Адегенде текст же тема киргизиңиз!",
+        inviteText: "Окуу, экономика, бизнес жана IELTS үчүн AI жардамчы! Бекер сынап көр:",
+        proMsg: "PRO топтомдор: 50 / 120 / 250 Telegram Stars.",
+        loadingMsg: "AI даярдап жатат...", emptyInputMsg: "Адегенде суроо же текст киргизиңиз!",
         historyEmpty: "Азырынча сакталган жыйынтыктар жок.",
         quizDoneMsg: "Жыйынтык: {score}/{total}! Досторуңузга да бөлүшүңүз.",
         shareScoreBtn: "🏆 Жыйынтыкты бөлүшүү",
         shareScoreText: "Мен Savdo AI тестинен {score}/{total} алдым! Сен да сынап көр:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "Кыргызстан тарыхы: Улуу Жибек Жолу",
-        exTutor: "Теңдемени чыгаргыла: 2x^2 - 5x + 2 = 0"
+        exTutor: "Кичинекей дүкөндүн айлык чыгымын жана таза кирешесин кантип эсептөө керек?"
       },
       tg: {
         greeting: "Салом", creditsLabel: "Кредитҳо", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Тест", tabTutor: "Тютор", tabHistory: "Таърих",
+        tabTutor: "Ёвар", tabIelts: "IELTS", tabQuiz: "Тест", tabHistory: "Таърих",
+        tutorOptGeneral: "💡 Ҳар гуна савол (таҳсил, кор, рӯзгор)",
+        tutorOptEconomy: "💼 Иқтисодиёт, молия, муҳосибот ва бизнес",
+        tutorOptExplain: "📐 Ҳалли қадам ба қадами масъала",
+        tutorOptReferat: "📄 Реферат, иншо, нома ё резюме",
+        tutorOptSummary: "⚡ Хулосаи кӯтоҳ ё тарҷумаи матн",
+        tutorPlaceholder: "Савол, ҳисоби иқтисодӣ, масъала ё матни худро нависед...",
+        tutorRunBtn: "Гирифтани ҷавоб (1 кредит)",
         ieltsOpt2: "IELTS Writing Task 2 (Эссе)",
         ieltsOpt1: "IELTS Writing Task 1 (График / Нома)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 фикр ва ҷавоб)",
@@ -290,88 +307,87 @@
         quizOptHard: "Сатҳи душвор / Олимпиада (5 савол)",
         quizPlaceholder: "Мавзӯъ нависед ё конспектро гузоред...",
         quizRunBtn: "Сохтани тест (1 кредит)",
-        tutorOptExplain: "📐 Ҳалли қадам ба қадами масъала",
-        tutorOptReferat: "📄 Нақша ва матни реферат / кори курсӣ",
-        tutorOptSummary: "⚡ Хулосаи кӯтоҳ + фикрҳои асосӣ",
-        tutorPlaceholder: "Савол, масъала ё мавзӯи рефератро нависед...",
-        tutorRunBtn: "Тайёр кардан (1 кредит)",
         resultTitle: "Натиҷа", copyBtn: "Нусха", copiedMsg: "Матн нусхабардорӣ шуд!",
         referralTitle: "🎁 Дӯстатонро даъват кунед ва +5 кредити ройгон гиред!",
         inviteBtn: "Мубодила дар гурӯҳ ё бо дӯст",
-        inviteText: "Ёвари AI барои IELTS, тестҳо ва рефератҳо! Ройгон санҷед:",
-        proMsg: "Обунаи PRO: 50 / 120 / 250 Telegram Stars.",
-        loadingMsg: "AI омода мекунад...", emptyInputMsg: "Лутфан аввал матн ё мавзӯъ ворид кунед!",
+        inviteText: "Ёвари AI барои таҳсил, иқтисод, бизнес ва IELTS! Ройгон санҷед:",
+        proMsg: "Бастаҳои PRO: 50 / 120 / 250 Telegram Stars.",
+        loadingMsg: "AI омода мекунад...", emptyInputMsg: "Лутфан аввал матн ё савол ворид кунед!",
         historyEmpty: "Ҳоло натиҷаҳои захирашуда нестанд.",
         quizDoneMsg: "Натиҷа: {score}/{total}! Бо дӯстонатон мубодила кунед.",
         shareScoreBtn: "🏆 Мубодилаи натиҷа",
         shareScoreText: "Ман дар тести Savdo AI {score}/{total} хол гирифтам! Шумо ҳам санҷед:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "Таърихи Тоҷикон: Давлати Сомониён",
-        exTutor: "Муодиларо ҳал кунед: 2x^2 - 5x + 2 = 0"
+        exTutor: "Чӣ тавр фоидаи соф ва хароҷоти моҳонаи мағозаи хурдро ҳисоб кардан мумкин аст?"
       },
       en: {
         greeting: "Hello", creditsLabel: "Credits", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Quiz", tabTutor: "Tutor", tabHistory: "History",
+        tabTutor: "Assistant", tabIelts: "IELTS", tabQuiz: "Quiz", tabHistory: "History",
+        tutorOptGeneral: "💡 Any question (Study, work, daily life)",
+        tutorOptEconomy: "💼 Economics, finance, accounting & business",
+        tutorOptExplain: "📐 Step-by-step problem solver",
+        tutorOptReferat: "📄 Essay, report, letter or CV writer",
+        tutorOptSummary: "⚡ Smart summary or translation",
+        tutorPlaceholder: "Ask anything: economics, business math, study tasks, or paste text...",
+        tutorRunBtn: "Get Answer (1 credit)",
         ieltsOpt2: "IELTS Writing Task 2 (Essay)",
         ieltsOpt1: "IELTS Writing Task 1 (Report / Letter)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 ideas & sample)",
-        ieltsPlaceholder: "Paste your English essay or Speaking question here... (250+ words recommended for Task 2)",
+        ieltsPlaceholder: "Paste your English essay or Speaking question here...",
         wordsLabel: "Words", loadExample: "✨ Load example",
         ieltsRunBtn: "Check Band Score (1 credit)",
         quizOptStd: "Standard Exam Prep (5 questions)",
         quizOptHard: "Hard / Olympiad Level (5 questions)",
         quizPlaceholder: "Enter any topic or paste your study notes...",
         quizRunBtn: "Generate Quiz (1 credit)",
-        tutorOptExplain: "📐 Step-by-step problem solver",
-        tutorOptReferat: "📄 Essay / Research paper outline & draft",
-        tutorOptSummary: "⚡ Smart summary + key takeaways",
-        tutorPlaceholder: "Write your question, math problem, or paper topic...",
-        tutorRunBtn: "Generate (1 credit)",
         resultTitle: "Result", copyBtn: "Copy", copiedMsg: "Copied to clipboard!",
         referralTitle: "🎁 Invite a friend and get +5 free credits!",
         inviteBtn: "Share with a friend or group",
-        inviteText: "Awesome AI study assistant for IELTS, exams & essays! Try it free:",
-        proMsg: "PRO Plan: 50 / 120 / 250 Telegram Stars. Payments coming next!",
-        loadingMsg: "AI is thinking...", emptyInputMsg: "Please enter some text or a topic first!",
+        inviteText: "All-in-one AI assistant for study, economics, business & IELTS! Try it free:",
+        proMsg: "PRO Plans: 50 / 120 / 250 Telegram Stars. Payments coming next!",
+        loadingMsg: "AI is thinking...", emptyInputMsg: "Please enter a question or text first!",
         historyEmpty: "No saved results yet.",
-        quizDoneMsg: "Score: {score}/{total}! Challenge your classmates.",
+        quizDoneMsg: "Score: {score}/{total}! Challenge your friends.",
         shareScoreBtn: "🏆 Share my score",
         shareScoreText: "I scored {score}/{total} on Savdo AI! Try beating me:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "World History: The Silk Road in Central Asia",
-        exTutor: "Solve the quadratic equation: 2x^2 - 5x + 2 = 0"
+        exTutor: "How do I calculate break-even point and profit margin for a small retail shop?"
       },
       es: {
         greeting: "Hola", creditsLabel: "Créditos", proBtn: "PRO",
-        tabIelts: "IELTS", tabQuiz: "Test", tabTutor: "Tutor", tabHistory: "Historial",
+        tabTutor: "Asistente", tabIelts: "IELTS", tabQuiz: "Test", tabHistory: "Historial",
+        tutorOptGeneral: "💡 Cualquier consulta (Estudio, trabajo, diario)",
+        tutorOptEconomy: "💼 Economía, finanzas, contabilidad y negocios",
+        tutorOptExplain: "📐 Resolver ejercicio paso a paso",
+        tutorOptReferat: "📄 Redactar trabajo, carta, informe o CV",
+        tutorOptSummary: "⚡ Resumir apuntes o traducir texto",
+        tutorPlaceholder: "Escribe cualquier pregunta, cálculo económico, tarea o texto...",
+        tutorRunBtn: "Obtener respuesta (1 crédito)",
         ieltsOpt2: "IELTS Writing Task 2 (Ensayo)",
         ieltsOpt1: "IELTS Writing Task 1 (Gráfico / Carta)",
         ieltsOptSpeak: "IELTS Speaking (Part 1-3 ideas y respuesta)",
-        ieltsPlaceholder: "Pega aquí tu ensayo en inglés o pregunta de Speaking... (mínimo 250 palabras para Task 2)",
+        ieltsPlaceholder: "Pega aquí tu ensayo en inglés o pregunta de Speaking...",
         wordsLabel: "Palabras", loadExample: "✨ Cargar ejemplo",
         ieltsRunBtn: "Evaluar Band Score (1 crédito)",
         quizOptStd: "Examen Estándar DTM / UNT (5 preguntas)",
         quizOptHard: "Nivel Difícil / Olimpiada (5 preguntas)",
         quizPlaceholder: "Escribe un tema o pega tus apuntes para crear un test...",
         quizRunBtn: "Crear Test (1 crédito)",
-        tutorOptExplain: "📐 Resolver problema paso a paso",
-        tutorOptReferat: "📄 Estructura y borrador de trabajo (Referat)",
-        tutorOptSummary: "⚡ Resumen rápido + puntos clave de apuntes",
-        tutorPlaceholder: "Escribe tu problema de matemáticas, pregunta o tema del trabajo...",
-        tutorRunBtn: "Preparar (1 crédito)",
         resultTitle: "Resultado", copyBtn: "Copiar", copiedMsg: "¡Texto copiado!",
         referralTitle: "🎁 ¡Invita a un amigo y gana +5 créditos gratis!",
         inviteBtn: "Compartir en grupo o con un amigo",
-        inviteText: "¡Buenísimo asistente con IA para IELTS, exámenes y tareas! Pruébalo gratis:",
+        inviteText: "¡Asistente con IA todo-en-uno para estudio, economía, negocios e IELTS! Pruébalo gratis:",
         proMsg: "Paquetes PRO: 50 / 120 / 250 Telegram Stars. ¡En el siguiente paso conectamos el pago!",
-        loadingMsg: "La IA está analizando...", emptyInputMsg: "¡Por favor escribe un texto o tema primero!",
+        loadingMsg: "La IA está analizando...", emptyInputMsg: "¡Por favor escribe una pregunta o texto primero!",
         historyEmpty: "Todavía no tienes resultados guardados.",
         quizDoneMsg: "Puntaje: {score}/{total}. ¡Reta a tus amigos!",
         shareScoreBtn: "🏆 Compartir mi puntaje",
         shareScoreText: "¡Saqué {score}/{total} en el test de Savdo AI! Intenta superarme:",
         exIelts: "Some people think that university education should be free for everyone, regardless of their financial situation. To what extent do you agree or disagree?",
         exQuiz: "Historia Universal: La Ruta de la Seda en Asia Central",
-        exTutor: "Resuelve la ecuación paso a paso: 2x^2 - 5x + 2 = 0"
+        exTutor: "¿Cómo calcular el punto de equilibrio y el margen de ganancia de un negocio pequeño?"
       }
     };
 
@@ -381,9 +397,9 @@
       tg.expand();
     }
 
-    const user = tg?.initDataUnsafe?.user || { id: "demo_123", first_name: "Talaba", language_code: "" };
+    const user = tg?.initDataUnsafe?.user || { id: "demo_123", first_name: "Foydalanuvchi", language_code: "" };
     const referrerId = tg?.initDataUnsafe?.start_param || null;
-    document.getElementById("userName").textContent = user.first_name || "Talaba";
+    document.getElementById("userName").textContent = user.first_name || "Foydalanuvchi";
 
     const API_URL = "/api";
     const BOT_USERNAME = "savdo_uz_ai_bot";
@@ -400,10 +416,10 @@
     }
 
     function detectLanguage() {
-      const saved = localStorage.getItem("savdo_lang");
-      if (saved && I18N[saved]) return saved;
       const raw = (user.language_code || navigator.language || "uz").toLowerCase().slice(0, 2);
-      return I18N[raw] ? raw : "uz";
+      if (I18N[raw]) return raw;
+      const saved = localStorage.getItem("savdo_lang");
+      return (saved && I18N[saved]) ? saved : "uz";
     }
 
     function t(key) {
@@ -428,7 +444,7 @@
     }
 
     function switchTab(tab) {
-      ["ielts", "quiz", "tutor", "history"].forEach(name => {
+      ["tutor", "ielts", "quiz", "history"].forEach(name => {
         const cap = name.charAt(0).toUpperCase() + name.slice(1);
         document.getElementById("section" + cap).classList.toggle("hidden", name !== tab);
         document.getElementById("tab" + cap).className = name === tab
