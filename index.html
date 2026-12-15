@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Savdo AI — Uzum Assistant</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 font-sans">
+
+  <header class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-4">
+    <div>
+      <p class="text-xs text-slate-400">Salom, <span id="userName" class="text-white font-semibold">Sotuvchi</span></p>
+      <p class="text-sm font-bold text-emerald-400">Kreditlar: <span id="creditsCount">3</span></p>
+    </div>
+    <button onclick="openProModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl">
+      ⭐ PRO olish
+    </button>
+  </header>
+
+  <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-900 p-1 rounded-xl border border-slate-800">
+    <button id="tabCard" onclick="switchTab('card')" class="py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white">
+      📦 Uzum Kartochka
+    </button>
+    <button id="tabReply" onclick="switchTab('reply')" class="py-2 rounded-lg text-xs font-semibold text-slate-400">
+      💬 Mijozga javob
+    </button>
+  </div>
+
+  <section id="sectionCard" class="space-y-3">
+    <input id="prodName" type="text" placeholder="Mahsulot nomi (masalan: Simsiz quloqchin TWS)"
+      class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500" />
+    <textarea id="prodSpecs" rows="3" placeholder="Asosiy xususiyatlari (rang, material, kafolat, batareya...)"
+      class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+    <select id="prodLang" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm">
+      <option value="both">O'zbekcha + Ruscha (Tavsiya etiladi)</option>
+      <option value="uz">Faqat O'zbekcha (Lotin)</option>
+      <option value="ru">Faqat Ruscha</option>
+    </select>
+    <button onclick="generateContent('card')" id="btnGenerateCard"
+      class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm">
+      ✨ Kartochka yaratish (1 kredit)
+    </button>
+  </section>
+
+  <section id="sectionReply" class="space-y-3 hidden">
+    <textarea id="clientMsg" rows="4" placeholder="Mijozning savoli yoki sharhini shu yerga qo'ying..."
+      class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+    <button onclick="generateContent('reply')" id="btnGenerateReply"
+      class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm">
+      💬 3 ta tayyor javob olish (1 kredit)
+    </button>
+  </section>
+
+  <section id="resultBox" class="hidden mt-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-bold text-indigo-400 uppercase">Natija</span>
+      <button onclick="copyResult()" class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg">📋 Nusxalash</button>
+    </div>
+    <pre id="resultText" class="text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+  </section>
+
+  <div class="mt-6 bg-gradient-to-r from-indigo-950 to-slate-900 border border-indigo-800/50 rounded-2xl p-4 text-center">
+    <p class="text-xs font-semibold text-indigo-200 mb-2">🎁 Do'stingizni taklif qiling va +5 bepul kredit oling!</p>
+    <button onclick="inviteFriend()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs">
+      📤 Telegramda ulashish
+    </button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user || { id: "demo_123", first_name: "Sotuvchi" };
+    const referrerId = tg.initDataUnsafe?.start_param || null;
+    document.getElementById("userName").textContent = user.first_name;
+
+    const API_URL = "https://TU-BACKEND-URL.com/api";
+    const BOT_USERNAME = "savdo_uz_ai_bot";
+
+    function switchTab(tab) {
+      document.getElementById("sectionCard").classList.toggle("hidden", tab !== "card");
+      document.getElementById("sectionReply").classList.toggle("hidden", tab !== "reply");
+      document.getElementById("tabCard").className = tab === "card"
+        ? "py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+        : "py-2 rounded-lg text-xs font-semibold text-slate-400";
+      document.getElementById("tabReply").className = tab === "reply"
+        ? "py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+        : "py-2 rounded-lg text-xs font-semibold text-slate-400";
+    }
+
+    async function generateContent(mode) {
+      const payload = {
+        initData: tg.initData,
+        mode,
+        referrerId,
+        prodName: document.getElementById("prodName").value,
+        prodSpecs: document.getElementById("prodSpecs").value,
+        prodLang: document.getElementById("prodLang").value,
+        clientMsg: document.getElementById("clientMsg").value,
+      };
+
+      tg.MainButton.setText("Tayyorlanmoqda...").show();
+      try {
+        const res = await fetch(`${API_URL}/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) return tg.showAlert(data.error || "Xatolik yuz berdi");
+
+        document.getElementById("creditsCount").textContent = data.creditsLeft;
+        document.getElementById("resultText").textContent = data.output;
+        document.getElementById("resultBox").classList.remove("hidden");
+      } catch (e) {
+        tg.showAlert("Server bilan aloqa yo'q");
+      } finally {
+        tg.MainButton.hide();
+      }
+    }
+
+    function copyResult() {
+      navigator.clipboard.writeText(document.getElementById("resultText").textContent);
+      tg.showPopup({ message: "Matn nusxalandi!" });
+    }
+
+    function inviteFriend() {
+      const link = `https://t.me/${BOT_USERNAME}?start=${user.id}`;
+      const text = encodeURIComponent("Uzum Market va Telegram uchun zo'r AI yordamchi! Bepul sinab ko'r:");
+      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`);
+    }
+
+    function openProModal() {
+      tg.showAlert("PRO obuna: 200 Telegram Stars yoki 2.5 USDT. Tez orada to'lov tugmasi ulanadi!");
+    }
+  </script>
+</body>
+</html>
