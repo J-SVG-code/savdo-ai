@@ -392,8 +392,11 @@
     let quizAnswered = 0;
 
     function notify(msg) {
-      if (tg?.showAlert) tg.showAlert(msg);
-      else alert(msg);
+      const txt = String(msg || "Error");
+      document.getElementById("resultText").textContent = txt;
+      document.getElementById("resultBox").classList.remove("hidden");
+      if (tg?.showAlert) tg.showAlert(txt.slice(0, 220));
+      else alert(txt);
     }
 
     function detectLanguage() {
