@@ -41,12 +41,12 @@ function extractUserId(initData, fallbackId) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (req.method === "GET" && req.query?.check === "1") {
     const info = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`).then(x => x.json());
     return res.status(200).json({ hasToken: Boolean(BOT_TOKEN), webhook: info.result || info });
   }
-  
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+
   const body = req.body || {};
   const r = await getRedis();
 
