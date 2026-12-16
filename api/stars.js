@@ -46,6 +46,35 @@ export default async function handler(req, res) {
   const body = req.body || {};
   const r = await getRedis();
 
+  if (body.message?.text?.startsWith("/start")) {
+    const chatId = body.message.chat.id;
+    const fromId = String(body.message.from.id);
+    const parts = body.message.text.trim().split(/\s+/);
+    const ref = parts[1] ? String(parts[1]) : null;
+
+    const creditKey = `user:${fromId}:credits`;
+    const isNew = await r.set(creditKey, "3", { NX: true });
+    if (isNew === "OK" && ref && ref !== fromId) {
+      await r.set(`user:${ref}:credits`, "3", { NX: true });
+      await r.incrBy(`user:${ref}:credits`, 5);
+    }
+
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: "👋 Salom! Savdo AI — o'qish, IELTS, testlar va biznes uchun universal AI yordamchi.\n\n🎁 Sizda 3 ta bepul kredit bor!\n\n👇 Boshlash uchun tugmani bosing:",
+        reply_markup: {
+          inline_keyboard: [[
+            { text: "🚀 Savdo AI ni ochish", web_app: { url: "https://savdo-ai-sepia.vercel.app" } }
+          ]]
+        }
+      })
+    });
+    return res.status(200).json({ ok: true });
+  }
+
   if (body.pre_checkout_query) {
     await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerPreCheckoutQuery`, {
       method: "POST",
