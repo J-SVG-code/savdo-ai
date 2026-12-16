@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { createClient } from "redis";
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
 
 const PACKS = {
   starter: { title: "30 AI Kredit", description: "Savdo AI — 30 ta so'rov", stars: 50, credits: 30 },
@@ -41,29 +41,33 @@ function extractUserId(initData, fallbackId) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === "GET" && req.query?.check === "1") {
+  if (req.method === "GET") {
     const info = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`).then(x => x.json());
     return res.status(200).json({ hasToken: Boolean(BOT_TOKEN), webhook: info.result || info });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  const body = req.body || {};
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   const r = await getRedis();
 
-  if (body.message?.text?.startsWith("/start")) {
+  if (body.message?.text?.trim().startsWith("/start")) {
     const chatId = body.message.chat.id;
     const fromId = String(body.message.from.id);
     const parts = body.message.text.trim().split(/\s+/);
     const ref = parts[1] ? String(parts[1]) : null;
 
-    const creditKey = `user:${fromId}:credits`;
-    const isNew = await r.set(creditKey, "3", { NX: true });
-    if (isNew === "OK" && ref && ref !== fromId) {
-      await r.set(`user:${ref}:credits`, "3", { NX: true });
-      await r.incrBy(`user:${ref}:credits`, 5);
+    try {
+      const creditKey = `user:${fromId}:credits`;
+      const isNew = await r.set(creditKey, "3", { NX: true });
+      if (isNew === "OK" && ref && ref !== fromId) {
+        await r.set(`user:${ref}:credits`, "3", { NX: true });
+        await r.incrBy(`user:${ref}:credits`, 5);
+      }
+    } catch (e) {
+      console.error("Redis start error:", e);
     }
 
-    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    const sendRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -75,8 +79,9 @@ export default async function handler(req, res) {
           ]]
         }
       })
-    });
-    return res.status(200).json({ ok: true });
+    }).then(x => x.json());
+
+    return res.status(200).json({ ok: true, tg: sendRes });
   }
 
   if (body.pre_checkout_query) {
